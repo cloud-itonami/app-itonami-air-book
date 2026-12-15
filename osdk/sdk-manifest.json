@@ -1,0 +1,90 @@
+{
+  "ontologyRid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-air-book-v1",
+  "ontologyApiName": "cloudItonamiAppItonamiAirBook",
+  "ontologySha256": "ba2b958c71396992e58fce332ea95380f21957c2179532634b073c0d413798d0",
+  "ontologyMetadataSha256": "20e7034485d7b334b4f6ed767afe68b852e9aacc395c01e60270adc0c72fb80e",
+  "sdkTreeSha256": "e91f626a60be44622ba22766f063f9cf6926184c04dc5cff4ef9409ab4023d28",
+  "fileCount": 20,
+  "files": [
+    {
+      "path": "sdk/OntologyMetadata.ts",
+      "sha256": "295178f5c2f41300f68490f91ea331beb2be190b45889806f4cebee59cdfbfd3"
+    },
+    {
+      "path": "sdk/index.ts",
+      "sha256": "6357d3b89ba31b04346caaba9689357c1609a88f8e95008f2b07cb43602b3cb0"
+    },
+    {
+      "path": "sdk/ontology/actions.ts",
+      "sha256": "8f18b44eba95720fc4898fb690cc8198f1a807613424ea51915847d6099803af"
+    },
+    {
+      "path": "sdk/ontology/actions/cancelBooking.ts",
+      "sha256": "50263d607f01eefb06254f28676247adabd5e83c9a196a37d6b5030dc1accc11"
+    },
+    {
+      "path": "sdk/ontology/actions/confirmBooking.ts",
+      "sha256": "6d38e1916f2893deb80babcef11f3a8869bfce8672c5b9291a5aaac29692ebd5"
+    },
+    {
+      "path": "sdk/ontology/actions/createPnr.ts",
+      "sha256": "1a1c325880483210fe9952ab101e683dff0e6ab44d8007ba37231f9d74c1a80f"
+    },
+    {
+      "path": "sdk/ontology/actions/issueTicket.ts",
+      "sha256": "a6ee999d60a7d2d8fda70fa7532df518ef15a68651ea717d8122c7605ee90429"
+    },
+    {
+      "path": "sdk/ontology/actions/reprotectBooking.ts",
+      "sha256": "8c4b985ab0fd2e789e5f6754251ca2bc0559cd966b1c16d90482722966e2a561"
+    },
+    {
+      "path": "sdk/ontology/actions/settleBsp.ts",
+      "sha256": "2eb956432514c62f648a8e699d927cdbb52a2bc6b06d6442536631620f1d0ae8"
+    },
+    {
+      "path": "sdk/ontology/agents.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    },
+    {
+      "path": "sdk/ontology/interfaces.ts",
+      "sha256": "880015bae18831f601d8d4b2bac91a534e2cc2b1b79c6e75658dbf90cf86e3b5"
+    },
+    {
+      "path": "sdk/ontology/interfaces/DomainGovernedArtifact.ts",
+      "sha256": "0718639c7685f42c0aaf1422652083908d3302ed11cb488036d1bc0f3b4611db"
+    },
+    {
+      "path": "sdk/ontology/objects.ts",
+      "sha256": "93a390501bc09aafe20541ce506f5000e8cb220ee448b3021e7004b4ee331e4d"
+    },
+    {
+      "path": "sdk/ontology/objects/AncillaryService.ts",
+      "sha256": "c252b125e2a369149ee65991a206e0c2186aa8fbaf956d0f7e8fda3f3683aa17"
+    },
+    {
+      "path": "sdk/ontology/objects/BookingRecord.ts",
+      "sha256": "6284f2daace0c20f0a1b1a246f5c5027d1f5848cdba61b9dc229ac334ce2c80b"
+    },
+    {
+      "path": "sdk/ontology/objects/BspSettlementRecord.ts",
+      "sha256": "c90f77a3d67b436b2b97059d77c53b4fdbe9bb11f3ab58fbbd8bc031526e53ac"
+    },
+    {
+      "path": "sdk/ontology/objects/FlightSegment.ts",
+      "sha256": "e34652320bad90ff5751acd8140094a3a713de8053ca3f51f62584bf596b3bb0"
+    },
+    {
+      "path": "sdk/ontology/objects/PassengerRecord.ts",
+      "sha256": "8b2de3b96ddd3f0218bb920e071c74ba43c0dbb6601202f1b4991011a702ab22"
+    },
+    {
+      "path": "sdk/ontology/objects/TicketRecord.ts",
+      "sha256": "bf24bdc07825bf9840095d93f462d8dccbb608f2b41f45d856a1567dd9645742"
+    },
+    {
+      "path": "sdk/ontology/queries.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    }
+  ]
+}
