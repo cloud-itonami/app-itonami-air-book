@@ -1,0 +1,122 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-air-book
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.airbookreservationticketing.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-air-book")
+  (:iri-base "https://itonami.cloud/ns/air-book-reservation-ticketing#")
+
+  (class :air-book-reservation-ticketing/PassengerRecord
+    (:extends [:kotoba/Resource])
+    (:implements [:air-book-reservation-ticketing/DomainGovernedArtifact])
+    (:primary-key :air-book-reservation-ticketing/entityId)
+    (:required [:air-book-reservation-ticketing/entityId :air-book-reservation-ticketing/givenName :air-book-reservation-ticketing/familyName :air-book-reservation-ticketing/dateOfBirth :air-book-reservation-ticketing/travelClass :air-book-reservation-ticketing/nationality])
+    (:invariant "A PNR must transition through CREATED → CONFIRMED → ISSUED or CREATED → CANCELLED; no direct transition from CREATED to ISSUED is permitted.")
+    (:meaning "Governs the state transitions of a Passenger Name Record from creation through confirmation, issuance, and cancellation."))
+
+  (class :air-book-reservation-ticketing/BookingRecord
+    (:extends [:kotoba/Resource])
+    (:implements [:air-book-reservation-ticketing/DomainGovernedArtifact])
+    (:primary-key :air-book-reservation-ticketing/entityId)
+    (:required [:air-book-reservation-ticketing/entityId :air-book-reservation-ticketing/pnrCode :air-book-reservation-ticketing/bookingStatus :air-book-reservation-ticketing/createdTimestamp :air-book-reservation-ticketing/totalFareAmount :air-book-reservation-ticketing/isConfirmed])
+    (:invariant "Total fare must equal the sum of all segment fares plus applicable taxes and surcharges; no negative fare components are allowed.")
+    (:meaning "Encapsulates the rules for computing base fares, taxes, and surcharges across multi-segment itineraries."))
+
+  (class :air-book-reservation-ticketing/FlightSegment
+    (:extends [:kotoba/Resource])
+    (:implements [:air-book-reservation-ticketing/DomainGovernedArtifact])
+    (:primary-key :air-book-reservation-ticketing/entityId)
+    (:required [:air-book-reservation-ticketing/entityId :air-book-reservation-ticketing/carrierCode :air-book-reservation-ticketing/flightNumber :air-book-reservation-ticketing/originAirport :air-book-reservation-ticketing/destinationAirport :air-book-reservation-ticketing/departureTimestamp :air-book-reservation-ticketing/arrivalTimestamp])
+    (:invariant "The number of confirmed passengers on any flight segment must not exceed the configured seat inventory capacity.")
+    (:meaning "Manages seat availability and assignment across flight segments, ensuring no overbooking occurs."))
+
+  (class :air-book-reservation-ticketing/TicketRecord
+    (:extends [:kotoba/Resource])
+    (:implements [:air-book-reservation-ticketing/DomainGovernedArtifact])
+    (:primary-key :air-book-reservation-ticketing/entityId)
+    (:required [:air-book-reservation-ticketing/entityId :air-book-reservation-ticketing/ticketNumber :air-book-reservation-ticketing/issuanceTimestamp :air-book-reservation-ticketing/fareAmount :air-book-reservation-ticketing/isIssued :air-book-reservation-ticketing/ticketStatus])
+    (:invariant "An ancillary service can only be attached to a booking whose status is CONFIRMED or PENDING; cancelled bookings cannot receive new ancillary")
+    (:meaning "Determines which ancillary services are available for a given booking based on fare class, route, and passenger status."))
+
+  (class :air-book-reservation-ticketing/AncillaryService
+    (:extends [:kotoba/Resource])
+    (:implements [:air-book-reservation-ticketing/DomainGovernedArtifact])
+    (:primary-key :air-book-reservation-ticketing/entityId)
+    (:required [:air-book-reservation-ticketing/entityId :air-book-reservation-ticketing/serviceCode :air-book-reservation-ticketing/serviceDescription :air-book-reservation-ticketing/serviceAmount :air-book-reservation-ticketing/isRefundable])
+    (:invariant "A BSP settlement record is considered reconciled only when its settlement amount equals the aggregate of all linked ticket fares and ancilla")
+    (:meaning "Ensures that BSP settlement amounts match the sum of issued ticket fares and ancillary service charges."))
+
+  (class :air-book-reservation-ticketing/BspSettlementRecord
+    (:extends [:kotoba/Resource])
+    (:implements [:air-book-reservation-ticketing/DomainGovernedArtifact])
+    (:primary-key :air-book-reservation-ticketing/entityId)
+    (:required [:air-book-reservation-ticketing/entityId :air-book-reservation-ticketing/settlementReference :air-book-reservation-ticketing/settlementAmount :air-book-reservation-ticketing/settlementTimestamp :air-book-reservation-ticketing/isReconciled])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "A settlement record for fare collection and remittance through the BSP (Billing and Settlement Plan)."))
+
+  (relation :air-book-reservation-ticketing/bookingContainsPassenger
+    (:from :air-book-reservation-ticketing/BookingRecord)
+    (:to :air-book-reservation-ticketing/PassengerRecord)
+    (:foreign-key :air-book-reservation-ticketing/entityId))
+
+  (relation :air-book-reservation-ticketing/bookingContainsSegment
+    (:from :air-book-reservation-ticketing/BookingRecord)
+    (:to :air-book-reservation-ticketing/FlightSegment)
+    (:foreign-key :air-book-reservation-ticketing/entityId))
+
+  (relation :air-book-reservation-ticketing/bookingIssuesTicket
+    (:from :air-book-reservation-ticketing/BookingRecord)
+    (:to :air-book-reservation-ticketing/TicketRecord)
+    (:foreign-key :air-book-reservation-ticketing/entityId))
+
+  (relation :air-book-reservation-ticketing/bookingIncludesAncillary
+    (:from :air-book-reservation-ticketing/BookingRecord)
+    (:to :air-book-reservation-ticketing/AncillaryService)
+    (:foreign-key :air-book-reservation-ticketing/entityId))
+
+  (relation :air-book-reservation-ticketing/bookingSettlesViaBsp
+    (:from :air-book-reservation-ticketing/BookingRecord)
+    (:to :air-book-reservation-ticketing/BspSettlementRecord)
+    (:foreign-key :air-book-reservation-ticketing/entityId))
+
+  (action :air-book-reservation-ticketing/create-pnr
+    (:target :air-book-reservation-ticketing/BookingRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Creates a new Passenger Name Record (PNR) with initial flight segments and passenger details."))
+
+  (action :air-book-reservation-ticketing/confirm-booking
+    (:target :air-book-reservation-ticketing/BookingRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Confirms a pending booking, locking inventory and transitioning status to CONFIRMED."))
+
+  (action :air-book-reservation-ticketing/issue-ticket
+    (:target :air-book-reservation-ticketing/TicketRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Issues an electronic ticket for a confirmed booking and passenger."))
+
+  (action :air-book-reservation-ticketing/cancel-booking
+    (:target :air-book-reservation-ticketing/BookingRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Cancels an existing booking, releasing inventory and triggering refund calculations."))
+
+  (action :air-book-reservation-ticketing/reprotect-booking
+    (:target :air-book-reservation-ticketing/BookingRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Rebooks a passenger onto alternative flights due to schedule change or cancellation."))
+
+  (action :air-book-reservation-ticketing/settle-bsp
+    (:target :air-book-reservation-ticketing/BspSettlementRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Processes BSP settlement for issued tickets and ancillary services."))
+
+)
