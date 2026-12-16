@@ -17,6 +17,18 @@ export namespace createPnr {
       nullable: false;
       type: 'string';
     };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    confirmedTimestamp: {
+      displayName: 'ConfirmedTimestamp';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -53,16 +65,22 @@ export namespace createPnr {
       nullable: false;
       type: 'string';
     };
-    isConfirmed: {
-      displayName: 'IsConfirmed';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'boolean';
+      type: 'string';
     };
     pnrCode: {
       displayName: 'PnrCode';
       multiplicity: false;
       nullable: false;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     totalFareAmount: {
@@ -86,10 +104,14 @@ export namespace createPnr {
   };
 
   /**
-   * Creates a new Passenger Name Record (PNR) with initial flight segments and passenger details.
+   * Creates a new booking record (PNR) with initial flight segments and passenger records in DRAFT status.
    */
   export interface Params {
     readonly bookingStatus: ActionParam.PrimitiveType<'string'>;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly confirmedTimestamp?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -103,9 +125,11 @@ export namespace createPnr {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isConfirmed?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly pnrCode: ActionParam.PrimitiveType<'string'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly totalFareAmount?: ActionParam.PrimitiveType<'double'> | null;
 
@@ -117,7 +141,7 @@ export namespace createPnr {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Creates a new Passenger Name Record (PNR) with initial flight segments and passenger details.
+     * Creates a new booking record (PNR) with initial flight segments and passenger records in DRAFT status.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: createPnr.Params,
@@ -132,21 +156,24 @@ export namespace createPnr {
 }
 
 /**
- * Creates a new Passenger Name Record (PNR) with initial flight segments and passenger details.
+ * Creates a new booking record (PNR) with initial flight segments and passenger records in DRAFT status.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
  * @param {ActionParam.PrimitiveType<"string">} bookingStatus
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [confirmedTimestamp]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"timestamp">} createdTimestamp
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isConfirmed]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
  * @param {ActionParam.PrimitiveType<"string">} pnrCode
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"double">} [totalFareAmount]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
@@ -154,7 +181,7 @@ export namespace createPnr {
 export interface createPnr extends ActionDefinition<createPnr.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'createPnr';
-    description: 'Creates a new Passenger Name Record (PNR) with initial flight segments and passenger details.';
+    description: 'Creates a new booking record (PNR) with initial flight segments and passenger records in DRAFT status.';
     displayName: 'Create PNR';
     modifiedEntities: {
       BookingRecord: {

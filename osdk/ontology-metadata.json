@@ -2,7 +2,7 @@
   "actionTypes": {
     "cancel-booking": {
       "apiName": "cancel-booking",
-      "description": "Cancels an existing booking, releasing inventory and triggering refund calculations.",
+      "description": "Cancels an existing booking, triggering refund calculations and voiding any issued tickets.",
       "displayName": "Cancel Booking",
       "operations": [
         {
@@ -18,6 +18,24 @@
           "description": "",
           "displayName": "BookingStatus",
           "required": true,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "confirmedTimestamp": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "ConfirmedTimestamp",
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -118,12 +136,12 @@
             }
           }
         },
-        "isConfirmed": {
+        "ontologyVerificationState": {
           "dataType": {
-            "type": "boolean"
+            "type": "string"
           },
           "description": "",
-          "displayName": "IsConfirmed",
+          "displayName": "OntologyVerificationState",
           "required": false,
           "typeClasses": []
         },
@@ -134,6 +152,15 @@
           "description": "",
           "displayName": "PnrCode",
           "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "totalFareAmount": {
@@ -169,7 +196,7 @@
     },
     "confirm-booking": {
       "apiName": "confirm-booking",
-      "description": "Confirms a pending booking, locking inventory and transitioning status to CONFIRMED.",
+      "description": "Transitions a booking from DRAFT to CONFIRMED status, locking flight segments and validating passenger details.",
       "displayName": "Confirm Booking",
       "operations": [
         {
@@ -185,6 +212,24 @@
           "description": "",
           "displayName": "BookingStatus",
           "required": true,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "confirmedTimestamp": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "ConfirmedTimestamp",
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -285,12 +330,12 @@
             }
           }
         },
-        "isConfirmed": {
+        "ontologyVerificationState": {
           "dataType": {
-            "type": "boolean"
+            "type": "string"
           },
           "description": "",
-          "displayName": "IsConfirmed",
+          "displayName": "OntologyVerificationState",
           "required": false,
           "typeClasses": []
         },
@@ -301,6 +346,15 @@
           "description": "",
           "displayName": "PnrCode",
           "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "totalFareAmount": {
@@ -336,7 +390,7 @@
     },
     "create-pnr": {
       "apiName": "create-pnr",
-      "description": "Creates a new Passenger Name Record (PNR) with initial flight segments and passenger details.",
+      "description": "Creates a new booking record (PNR) with initial flight segments and passenger records in DRAFT status.",
       "displayName": "Create PNR",
       "operations": [
         {
@@ -352,6 +406,24 @@
           "description": "",
           "displayName": "BookingStatus",
           "required": true,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "confirmedTimestamp": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "ConfirmedTimestamp",
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -452,12 +524,12 @@
             }
           }
         },
-        "isConfirmed": {
+        "ontologyVerificationState": {
           "dataType": {
-            "type": "boolean"
+            "type": "string"
           },
           "description": "",
-          "displayName": "IsConfirmed",
+          "displayName": "OntologyVerificationState",
           "required": false,
           "typeClasses": []
         },
@@ -468,6 +540,15 @@
           "description": "",
           "displayName": "PnrCode",
           "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "totalFareAmount": {
@@ -503,7 +584,7 @@
     },
     "issue-ticket": {
       "apiName": "issue-ticket",
-      "description": "Issues an electronic ticket for a confirmed booking and passenger.",
+      "description": "Issues an electronic ticket for a confirmed passenger, generating ticket number and recording fare/tax breakdown.",
       "displayName": "Issue Ticket",
       "operations": [
         {
@@ -512,6 +593,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -610,21 +700,39 @@
             }
           }
         },
-        "isIssued": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "IsIssued",
-          "required": false,
-          "typeClasses": []
-        },
         "issuanceTimestamp": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
           "displayName": "IssuanceTimestamp",
+          "required": false,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "taxAmount": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "TaxAmount",
           "required": true,
           "typeClasses": []
         },
@@ -670,7 +778,7 @@
     },
     "reprotect-booking": {
       "apiName": "reprotect-booking",
-      "description": "Rebooks a passenger onto alternative flights due to schedule change or cancellation.",
+      "description": "Rebooks a cancelled or schedule-changed booking onto new flight segments, preserving passenger records.",
       "displayName": "Reprotect Booking",
       "operations": [
         {
@@ -686,6 +794,24 @@
           "description": "",
           "displayName": "BookingStatus",
           "required": true,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "confirmedTimestamp": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "ConfirmedTimestamp",
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -786,12 +912,12 @@
             }
           }
         },
-        "isConfirmed": {
+        "ontologyVerificationState": {
           "dataType": {
-            "type": "boolean"
+            "type": "string"
           },
           "description": "",
-          "displayName": "IsConfirmed",
+          "displayName": "OntologyVerificationState",
           "required": false,
           "typeClasses": []
         },
@@ -802,6 +928,15 @@
           "description": "",
           "displayName": "PnrCode",
           "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "totalFareAmount": {
@@ -837,7 +972,7 @@
     },
     "settle-bsp": {
       "apiName": "settle-bsp",
-      "description": "Processes BSP settlement for issued tickets and ancillary services.",
+      "description": "Creates or finalizes a BSP settlement record for fare remittance between airline and travel agency.",
       "displayName": "Settle BSP",
       "operations": [
         {
@@ -846,6 +981,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -935,39 +1079,57 @@
             }
           }
         },
-        "isReconciled": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "IsReconciled",
-          "required": false,
-          "typeClasses": []
-        },
-        "settlementAmount": {
-          "dataType": {
-            "type": "double"
-          },
-          "description": "",
-          "displayName": "SettlementAmount",
-          "required": true,
-          "typeClasses": []
-        },
-        "settlementReference": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "SettlementReference",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "settlementBatchId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "SettlementBatchId",
           "required": true,
           "typeClasses": []
         },
-        "settlementTimestamp": {
+        "settlementDate": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
-          "displayName": "SettlementTimestamp",
+          "displayName": "SettlementDate",
+          "required": true,
+          "typeClasses": []
+        },
+        "settlementStatus": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "SettlementStatus",
+          "required": false,
+          "typeClasses": []
+        },
+        "totalSettlementAmount": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "TotalSettlementAmount",
           "required": true,
           "typeClasses": []
         },
@@ -996,117 +1158,109 @@
   },
   "actionTypesFullMetadata": {},
   "interfaceTypes": {
-    "DomainGovernedArtifact": {
+    "gov.DomainGovernedArtifact": {
       "allExtendsInterfaces": [],
       "allLinks": {},
       "allProperties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "allPropertiesV2": {},
-      "apiName": "DomainGovernedArtifact",
-      "description": "Common governed interface for cloud-itonami/app-itonami-air-book under ADR-2608130100 and ADR-0093.",
+      "apiName": "gov.DomainGovernedArtifact",
+      "description": "Canonical governed artifact interface imported from west-manifest governance-core.",
       "displayName": "DomainGovernedArtifact",
       "extendsInterfaces": [],
       "implementedByObjectTypes": [],
       "links": {},
       "properties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "propertiesV2": {},
-      "rid": "ri.interface.DomainGovernedArtifact"
+      "rid": "ri.interface.gov.DomainGovernedArtifact"
     }
   },
   "objectTypes": {
     "AncillaryService": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1115,11 +1269,11 @@
       },
       "linkTypes": [
         {
-          "apiName": "booking",
+          "apiName": "parentBooking",
           "cardinality": "ONE",
-          "displayName": "booking",
+          "displayName": "parentBooking",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.BookingRecord.booking-includes-ancillary.AncillaryService",
+          "linkTypeRid": "ri.BookingRecord.booking-has-ancillary-service.AncillaryService",
           "objectTypeApiName": "BookingRecord",
           "status": "ACTIVE"
         }
@@ -1128,7 +1282,7 @@
         "aliases": [],
         "apiName": "AncillaryService",
         "datasources": [],
-        "description": "An optional add-on service such as extra baggage, seat selection, or in-flight meals.",
+        "description": "An optional add-on service (extra baggage, seat selection, in-flight meal, etc.) attached to a booking.",
         "displayName": "Ancillary Service",
         "icon": {
           "color": "#2D72D2",
@@ -1138,6 +1292,30 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "attachedTimestamp": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "AttachedTimestamp",
+            "rid": "ri.AncillaryService.attachedTimestamp",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.AncillaryService.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1204,6 +1382,30 @@
             },
             "displayName": "IsRefundable",
             "rid": "ri.AncillaryService.isRefundable",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.AncillaryService.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.AncillaryService.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1280,7 +1482,7 @@
     "BookingRecord": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1289,43 +1491,53 @@
       },
       "linkTypes": [
         {
-          "apiName": "passengers",
+          "apiName": "flightSegments",
           "cardinality": "MANY",
-          "displayName": "passengers",
-          "linkTypeRid": "ri.BookingRecord.booking-contains-passenger.PassengerRecord",
-          "objectTypeApiName": "PassengerRecord",
-          "status": "ACTIVE"
-        },
-        {
-          "apiName": "segments",
-          "cardinality": "MANY",
-          "displayName": "segments",
-          "linkTypeRid": "ri.BookingRecord.booking-contains-segment.FlightSegment",
+          "displayName": "flightSegments",
+          "linkTypeRid": "ri.BookingRecord.booking-contains-flight-segment.FlightSegment",
           "objectTypeApiName": "FlightSegment",
           "status": "ACTIVE"
         },
         {
-          "apiName": "tickets",
+          "apiName": "passengerRecords",
           "cardinality": "MANY",
-          "displayName": "tickets",
-          "linkTypeRid": "ri.BookingRecord.booking-issues-ticket.TicketRecord",
-          "objectTypeApiName": "TicketRecord",
+          "displayName": "passengerRecords",
+          "linkTypeRid": "ri.BookingRecord.booking-contains-passenger.PassengerRecord",
+          "objectTypeApiName": "PassengerRecord",
           "status": "ACTIVE"
         },
         {
           "apiName": "ancillaryServices",
           "cardinality": "MANY",
           "displayName": "ancillaryServices",
-          "linkTypeRid": "ri.BookingRecord.booking-includes-ancillary.AncillaryService",
+          "linkTypeRid": "ri.BookingRecord.booking-has-ancillary-service.AncillaryService",
           "objectTypeApiName": "AncillaryService",
           "status": "ACTIVE"
         },
         {
-          "apiName": "settlementRecords",
+          "apiName": "bspSettlementRecords",
           "cardinality": "MANY",
-          "displayName": "settlementRecords",
-          "linkTypeRid": "ri.BookingRecord.booking-settles-via-bsp.BspSettlementRecord",
+          "displayName": "bspSettlementRecords",
+          "linkTypeRid": "ri.BookingRecord.booking-settled-via-bsp.BspSettlementRecord",
           "objectTypeApiName": "BspSettlementRecord",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "repositoryAnchor",
+          "cardinality": "ONE",
+          "displayName": "repositoryAnchor",
+          "foreignKeyPropertyApiName": "repositoryAnchorId",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.air-book-reservation-ticketing-to-repository-anchor.BookingRecord",
+          "objectTypeApiName": "gov.RepositoryAnchor",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "canonicalDomain",
+          "cardinality": "ONE",
+          "displayName": "canonicalDomain",
+          "foreignKeyPropertyApiName": "canonicalTargetId",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.air-book-reservation-ticketing-to-canonical-parent.BookingRecord",
+          "objectTypeApiName": "oac.SekaiShushuDomain",
           "status": "ACTIVE"
         }
       ],
@@ -1333,7 +1545,7 @@
         "aliases": [],
         "apiName": "BookingRecord",
         "datasources": [],
-        "description": "A reservation record (PNR) containing flight segments, passengers, and booking status.",
+        "description": "A PNR (Passenger Name Record) representing a single airline reservation containing one or more flight segments and passenger records.",
         "displayName": "Booking Record",
         "icon": {
           "color": "#2D72D2",
@@ -1349,6 +1561,30 @@
             },
             "displayName": "BookingStatus",
             "rid": "ri.BookingRecord.bookingStatus",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.BookingRecord.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "confirmedTimestamp": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "ConfirmedTimestamp",
+            "rid": "ri.BookingRecord.confirmedTimestamp",
             "status": {
               "type": "active"
             },
@@ -1427,12 +1663,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isConfirmed": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "boolean"
+              "type": "string"
             },
-            "displayName": "IsConfirmed",
-            "rid": "ri.BookingRecord.isConfirmed",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.BookingRecord.ontologyVerificationState",
             "status": {
               "type": "active"
             },
@@ -1445,6 +1681,18 @@
             },
             "displayName": "PnrCode",
             "rid": "ri.BookingRecord.pnrCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.BookingRecord.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1497,7 +1745,7 @@
     "BspSettlementRecord": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1506,11 +1754,11 @@
       },
       "linkTypes": [
         {
-          "apiName": "booking",
+          "apiName": "settledBooking",
           "cardinality": "ONE",
-          "displayName": "booking",
+          "displayName": "settledBooking",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.BookingRecord.booking-settles-via-bsp.BspSettlementRecord",
+          "linkTypeRid": "ri.BookingRecord.booking-settled-via-bsp.BspSettlementRecord",
           "objectTypeApiName": "BookingRecord",
           "status": "ACTIVE"
         }
@@ -1519,7 +1767,7 @@
         "aliases": [],
         "apiName": "BspSettlementRecord",
         "datasources": [],
-        "description": "A settlement record for fare collection and remittance through the BSP (Billing and Settlement Plan).",
+        "description": "A BSP (Billing and Settlement Plan) settlement record tracking fare remittance between airline and travel agency.",
         "displayName": "BSP Settlement Record",
         "icon": {
           "color": "#2D72D2",
@@ -1529,6 +1777,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.BspSettlementRecord.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1589,48 +1849,72 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isReconciled": {
-            "dataType": {
-              "type": "boolean"
-            },
-            "displayName": "IsReconciled",
-            "rid": "ri.BspSettlementRecord.isReconciled",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "settlementAmount": {
-            "dataType": {
-              "type": "double"
-            },
-            "displayName": "SettlementAmount",
-            "rid": "ri.BspSettlementRecord.settlementAmount",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "settlementReference": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "SettlementReference",
-            "rid": "ri.BspSettlementRecord.settlementReference",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.BspSettlementRecord.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "settlementTimestamp": {
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.BspSettlementRecord.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "settlementBatchId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "SettlementBatchId",
+            "rid": "ri.BspSettlementRecord.settlementBatchId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "settlementDate": {
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "SettlementTimestamp",
-            "rid": "ri.BspSettlementRecord.settlementTimestamp",
+            "displayName": "SettlementDate",
+            "rid": "ri.BspSettlementRecord.settlementDate",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "settlementStatus": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "SettlementStatus",
+            "rid": "ri.BspSettlementRecord.settlementStatus",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "totalSettlementAmount": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "TotalSettlementAmount",
+            "rid": "ri.BspSettlementRecord.totalSettlementAmount",
             "status": {
               "type": "active"
             },
@@ -1671,7 +1955,7 @@
     "FlightSegment": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1680,11 +1964,11 @@
       },
       "linkTypes": [
         {
-          "apiName": "booking",
+          "apiName": "parentBooking",
           "cardinality": "ONE",
-          "displayName": "booking",
+          "displayName": "parentBooking",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.BookingRecord.booking-contains-segment.FlightSegment",
+          "linkTypeRid": "ri.BookingRecord.booking-contains-flight-segment.FlightSegment",
           "objectTypeApiName": "BookingRecord",
           "status": "ACTIVE"
         }
@@ -1709,6 +1993,18 @@
             },
             "displayName": "ArrivalTimestamp",
             "rid": "ri.FlightSegment.arrivalTimestamp",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.FlightSegment.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1751,12 +2047,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "destinationAirport": {
+          "destinationAirportCode": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "DestinationAirport",
-            "rid": "ri.FlightSegment.destinationAirport",
+            "displayName": "DestinationAirportCode",
+            "rid": "ri.FlightSegment.destinationAirportCode",
             "status": {
               "type": "active"
             },
@@ -1823,12 +2119,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "originAirport": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "OriginAirport",
-            "rid": "ri.FlightSegment.originAirport",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.FlightSegment.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "originAirportCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OriginAirportCode",
+            "rid": "ri.FlightSegment.originAirportCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.FlightSegment.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1869,7 +2189,7 @@
     "PassengerRecord": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1878,12 +2198,20 @@
       },
       "linkTypes": [
         {
-          "apiName": "booking",
+          "apiName": "parentBooking",
           "cardinality": "ONE",
-          "displayName": "booking",
+          "displayName": "parentBooking",
           "foreignKeyPropertyApiName": "entityId",
           "linkTypeRid": "ri.BookingRecord.booking-contains-passenger.PassengerRecord",
           "objectTypeApiName": "BookingRecord",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "tickets",
+          "cardinality": "MANY",
+          "displayName": "tickets",
+          "linkTypeRid": "ri.PassengerRecord.passenger-has-ticket.TicketRecord",
+          "objectTypeApiName": "TicketRecord",
           "status": "ACTIVE"
         }
       ],
@@ -1891,7 +2219,7 @@
         "aliases": [],
         "apiName": "PassengerRecord",
         "datasources": [],
-        "description": "An individual passenger associated with a booking, containing personal and travel details.",
+        "description": "An individual passenger attached to a booking with name, contact, and ticketing details.",
         "displayName": "Passenger Record",
         "icon": {
           "color": "#2D72D2",
@@ -1901,24 +2229,48 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "createdAt": {
+          "canonicalTargetId": {
             "dataType": {
-              "type": "timestamp"
+              "type": "string"
             },
-            "displayName": "CreatedAt",
-            "rid": "ri.PassengerRecord.createdAt",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.PassengerRecord.canonicalTargetId",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "dateOfBirth": {
+          "contactEmail": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ContactEmail",
+            "rid": "ri.PassengerRecord.contactEmail",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "contactPhone": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ContactPhone",
+            "rid": "ri.PassengerRecord.contactPhone",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "createdAt": {
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "DateOfBirth",
-            "rid": "ri.PassengerRecord.dateOfBirth",
+            "displayName": "CreatedAt",
+            "rid": "ri.PassengerRecord.createdAt",
             "status": {
               "type": "active"
             },
@@ -1997,24 +2349,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "nationality": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "Nationality",
-            "rid": "ri.PassengerRecord.nationality",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.PassengerRecord.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "travelClass": {
+          "passengerType": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "TravelClass",
-            "rid": "ri.PassengerRecord.travelClass",
+            "displayName": "PassengerType",
+            "rid": "ri.PassengerRecord.passengerType",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.PassengerRecord.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ticketIssued": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "TicketIssued",
+            "rid": "ri.PassengerRecord.ticketIssued",
             "status": {
               "type": "active"
             },
@@ -2055,7 +2431,7 @@
     "TicketRecord": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -2064,12 +2440,12 @@
       },
       "linkTypes": [
         {
-          "apiName": "booking",
+          "apiName": "passenger",
           "cardinality": "ONE",
-          "displayName": "booking",
+          "displayName": "passenger",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.BookingRecord.booking-issues-ticket.TicketRecord",
-          "objectTypeApiName": "BookingRecord",
+          "linkTypeRid": "ri.PassengerRecord.passenger-has-ticket.TicketRecord",
+          "objectTypeApiName": "PassengerRecord",
           "status": "ACTIVE"
         }
       ],
@@ -2077,7 +2453,7 @@
         "aliases": [],
         "apiName": "TicketRecord",
         "datasources": [],
-        "description": "An issued electronic ticket linked to a confirmed booking and passenger.",
+        "description": "An issued electronic ticket linked to a passenger and booking, containing fare and e-ticket details.",
         "displayName": "Ticket Record",
         "icon": {
           "color": "#2D72D2",
@@ -2087,6 +2463,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.TicketRecord.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -2159,24 +2547,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isIssued": {
-            "dataType": {
-              "type": "boolean"
-            },
-            "displayName": "IsIssued",
-            "rid": "ri.TicketRecord.isIssued",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "issuanceTimestamp": {
             "dataType": {
               "type": "timestamp"
             },
             "displayName": "IssuanceTimestamp",
             "rid": "ri.TicketRecord.issuanceTimestamp",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.TicketRecord.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.TicketRecord.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "taxAmount": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "TaxAmount",
+            "rid": "ri.TicketRecord.taxAmount",
             "status": {
               "type": "active"
             },
@@ -2237,54 +2649,176 @@
         "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
+    },
+    "gov.RepositoryAnchor": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "airBookReservationTicketingGovernedRecords",
+          "cardinality": "MANY",
+          "displayName": "airBookReservationTicketingGovernedRecords",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.air-book-reservation-ticketing-to-repository-anchor.BookingRecord",
+          "objectTypeApiName": "BookingRecord",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "gov.RepositoryAnchor",
+        "datasources": [],
+        "displayName": "Repository Anchor",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "repoId",
+        "properties": {
+          "org": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Owned Organization",
+            "rid": "ri.gov.RepositoryAnchor.org",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repoId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Repository ID",
+            "rid": "ri.gov.RepositoryAnchor.repoId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "verificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Verification State",
+            "rid": "ri.gov.RepositoryAnchor.verificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.gov.RepositoryAnchor",
+        "status": "ACTIVE",
+        "titleProperty": "repoId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "oac.SekaiShushuDomain": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "airBookReservationTicketingDomainItems",
+          "cardinality": "MANY",
+          "displayName": "airBookReservationTicketingDomainItems",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.air-book-reservation-ticketing-to-canonical-parent.BookingRecord",
+          "objectTypeApiName": "BookingRecord",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "oac.SekaiShushuDomain",
+        "datasources": [],
+        "displayName": "Sekai Shushu Domain",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "domainId",
+        "properties": {
+          "canonicalCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Code",
+            "rid": "ri.oac.SekaiShushuDomain.canonicalCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "domainId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Parent ID",
+            "rid": "ri.oac.SekaiShushuDomain.domainId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.oac.SekaiShushuDomain",
+        "status": "ACTIVE",
+        "titleProperty": "domainId"
+      },
+      "sharedPropertyTypeMapping": {}
     }
   },
   "ontology": {
     "apiName": "cloudItonamiAppItonamiAirBook",
-    "description": "Ontology for airline reservation and ticketing operations including PNR creation, booking confirmation, ticket issuance, seat assignment, ancillary services, cancellations, reprotection, and BSP settl",
+    "description": "Ontology for airline reservation and ticketing workflows covering PNR creation, booking confirmation, ticket issuance, seat assignment, ancillary services, cancellations, reprotection, and BSP settlem",
     "displayName": "Air Book Reservation & Ticketing Ontology",
     "rid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-air-book-v1"
   },
   "queryTypes": {},
   "sharedPropertyTypes": {
-    "egressPermitted": {
-      "apiName": "egressPermitted",
+    "gov.egressPermitted": {
+      "apiName": "gov.egressPermitted",
       "dataType": {
         "type": "boolean"
       },
-      "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-      "displayName": "Egress Permitted",
-      "rid": "ri.spt.egressPermitted",
+      "displayName": "gov.egressPermitted",
+      "rid": "ri.spt.gov.egressPermitted",
       "typeClasses": []
     },
-    "executionMode": {
-      "apiName": "executionMode",
+    "gov.executionMode": {
+      "apiName": "gov.executionMode",
       "dataType": {
         "type": "string"
       },
-      "description": "Palantir OSDK governed execution mode.",
-      "displayName": "Execution Mode",
-      "rid": "ri.spt.executionMode",
+      "displayName": "gov.executionMode",
+      "rid": "ri.spt.gov.executionMode",
       "typeClasses": []
     },
-    "governanceStatus": {
-      "apiName": "governanceStatus",
+    "gov.governanceStatus": {
+      "apiName": "gov.governanceStatus",
       "dataType": {
         "type": "string"
       },
-      "description": "Fail-closed OSDK governance state.",
-      "displayName": "Governance Status",
-      "rid": "ri.spt.governanceStatus",
+      "displayName": "gov.governanceStatus",
+      "rid": "ri.spt.gov.governanceStatus",
       "typeClasses": []
     },
-    "validationDigest": {
-      "apiName": "validationDigest",
+    "gov.validationDigest": {
+      "apiName": "gov.validationDigest",
       "dataType": {
         "type": "string"
       },
-      "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-      "displayName": "Validation Digest",
-      "rid": "ri.spt.validationDigest",
+      "displayName": "gov.validationDigest",
+      "rid": "ri.spt.gov.validationDigest",
       "typeClasses": []
     }
   },

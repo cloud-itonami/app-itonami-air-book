@@ -2,6 +2,7 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { BookingRecord } from './BookingRecord.js';
+import type { TicketRecord } from './TicketRecord.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,36 +18,53 @@ import type {
 
 export namespace PassengerRecord {
   export type PropertyKeys =
+    | 'canonicalTargetId'
+    | 'contactEmail'
+    | 'contactPhone'
     | 'createdAt'
-    | 'dateOfBirth'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'familyName'
     | 'givenName'
     | 'governanceStatus'
-    | 'nationality'
-    | 'travelClass'
+    | 'ontologyVerificationState'
+    | 'passengerType'
+    | 'repositoryAnchorId'
+    | 'ticketIssued'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly booking: $SingleLinkAccessor<BookingRecord>;
+    readonly parentBooking: $SingleLinkAccessor<BookingRecord>;
+    readonly tickets: TicketRecord.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CreatedAt'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly createdAt: $PropType['timestamp'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'DateOfBirth'
+     *   display name: 'ContactEmail'
      */
-    readonly dateOfBirth: $PropType['timestamp'] | undefined;
+    readonly contactEmail: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ContactPhone'
+     */
+    readonly contactPhone: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CreatedAt'
+     */
+    readonly createdAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -86,15 +104,27 @@ export namespace PassengerRecord {
     /**
      *   property status: active
      *
-     *   display name: 'Nationality'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly nationality: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'TravelClass'
+     *   display name: 'PassengerType'
      */
-    readonly travelClass: $PropType['string'] | undefined;
+    readonly passengerType: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TicketIssued'
+     */
+    readonly ticketIssued: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +167,7 @@ export interface PassengerRecord extends $ObjectTypeDefinition {
     strictProps: PassengerRecord.StrictProps;
     requiredProps: 'entityId';
     apiName: 'PassengerRecord';
-    description: 'An individual passenger associated with a booking, containing personal and travel details.';
+    description: 'An individual passenger attached to a booking with name, contact, and ticketing details.';
     displayName: 'Passenger Record';
     icon: {
       type: 'blueprint';
@@ -146,13 +176,14 @@ export interface PassengerRecord extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      booking: $ObjectMetadata.Link<BookingRecord, false>;
+      parentBooking: $ObjectMetadata.Link<BookingRecord, false>;
+      tickets: $ObjectMetadata.Link<TicketRecord, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -161,15 +192,27 @@ export interface PassengerRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CreatedAt'
+       *   display name: 'CanonicalTargetId'
        */
-      createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'DateOfBirth'
+       *   display name: 'ContactEmail'
        */
-      dateOfBirth: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      contactEmail: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ContactPhone'
+       */
+      contactPhone: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CreatedAt'
+       */
+      createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -209,15 +252,27 @@ export interface PassengerRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'Nationality'
+       *   display name: 'OntologyVerificationState'
        */
-      nationality: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'TravelClass'
+       *   display name: 'PassengerType'
        */
-      travelClass: $PropertyDef<'string', 'nullable', 'single'>;
+      passengerType: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TicketIssued'
+       */
+      ticketIssued: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *

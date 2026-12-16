@@ -17,23 +17,32 @@ import type {
 
 export namespace BspSettlementRecord {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isReconciled'
-    | 'settlementAmount'
-    | 'settlementReference'
-    | 'settlementTimestamp'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'settlementBatchId'
+    | 'settlementDate'
+    | 'settlementStatus'
+    | 'totalSettlementAmount'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly booking: $SingleLinkAccessor<BookingRecord>;
+    readonly settledBooking: $SingleLinkAccessor<BookingRecord>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -67,27 +76,39 @@ export namespace BspSettlementRecord {
     /**
      *   property status: active
      *
-     *   display name: 'IsReconciled'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isReconciled: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SettlementAmount'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly settlementAmount: $PropType['double'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SettlementReference'
+     *   display name: 'SettlementBatchId'
      */
-    readonly settlementReference: $PropType['string'] | undefined;
+    readonly settlementBatchId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SettlementTimestamp'
+     *   display name: 'SettlementDate'
      */
-    readonly settlementTimestamp: $PropType['timestamp'] | undefined;
+    readonly settlementDate: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SettlementStatus'
+     */
+    readonly settlementStatus: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TotalSettlementAmount'
+     */
+    readonly totalSettlementAmount: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -130,7 +151,7 @@ export interface BspSettlementRecord extends $ObjectTypeDefinition {
     strictProps: BspSettlementRecord.StrictProps;
     requiredProps: 'entityId';
     apiName: 'BspSettlementRecord';
-    description: 'A settlement record for fare collection and remittance through the BSP (Billing and Settlement Plan).';
+    description: 'A BSP (Billing and Settlement Plan) settlement record tracking fare remittance between airline and travel agency.';
     displayName: 'BSP Settlement Record';
     icon: {
       type: 'blueprint';
@@ -139,18 +160,24 @@ export interface BspSettlementRecord extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      booking: $ObjectMetadata.Link<BookingRecord, false>;
+      settledBooking: $ObjectMetadata.Link<BookingRecord, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -184,27 +211,39 @@ export interface BspSettlementRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsReconciled'
+       *   display name: 'OntologyVerificationState'
        */
-      isReconciled: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SettlementAmount'
+       *   display name: 'RepositoryAnchorId'
        */
-      settlementAmount: $PropertyDef<'double', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SettlementReference'
+       *   display name: 'SettlementBatchId'
        */
-      settlementReference: $PropertyDef<'string', 'nullable', 'single'>;
+      settlementBatchId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SettlementTimestamp'
+       *   display name: 'SettlementDate'
        */
-      settlementTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      settlementDate: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SettlementStatus'
+       */
+      settlementStatus: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TotalSettlementAmount'
+       */
+      totalSettlementAmount: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
