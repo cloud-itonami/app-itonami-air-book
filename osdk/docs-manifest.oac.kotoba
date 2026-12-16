@@ -1,0 +1,30 @@
+; Markdown Documentation OaC Manifest for cloud-itonami/app-itonami-air-book
+; Metadata + SHA-256 index only (full-text-held: false, ADR-0093 safe).
+
+(ontology cloud.itonami.airbookreservationticketing.docs
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:authority "cloud-itonami/app-itonami-air-book")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba"])
+  (:md-count 3)
+  (:full-text-held false)
+
+  (instance :gov/DocumentationArtifact :md/doc-1
+    (:md/path "MIGRATION-TODO.md")
+    (:md/role :doc)
+    (:md/bytes 2106)
+    (:md/sha256 "a7e574593fab66c962a9087bd736a247f9c4e73731426624322fab092527a7f1"))
+
+  (instance :gov/DocumentationArtifact :md/doc-2
+    (:md/path "README.md")
+    (:md/role :readme)
+    (:md/bytes 11010)
+    (:md/sha256 "b1df4998ebe67c8d18e3e76c3a2339c521bbbaff8dc3682266d85e0d96a72920"))
+
+  (instance :gov/DocumentationArtifact :md/doc-3
+    (:md/path "docs/operator-quickstart.md")
+    (:md/role :doc)
+    (:md/bytes 9630)
+    (:md/sha256 "029a15aa81319285615212e4ff65307f2ba4d2dcf39889aa96051946b17b8772"))
+
+)

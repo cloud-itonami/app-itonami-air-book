@@ -16,6 +16,8 @@ export {
   BookingRecord,
   BspSettlementRecord,
   FlightSegment,
+  RepositoryAnchor,
+  SekaiShushuDomain,
   PassengerRecord,
   TicketRecord,
 } from './ontology/objects.js';

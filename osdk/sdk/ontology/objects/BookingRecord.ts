@@ -1,11 +1,12 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { PassengerRecord } from './PassengerRecord.js';
 import type { FlightSegment } from './FlightSegment.js';
-import type { TicketRecord } from './TicketRecord.js';
+import type { PassengerRecord } from './PassengerRecord.js';
 import type { AncillaryService } from './AncillaryService.js';
 import type { BspSettlementRecord } from './BspSettlementRecord.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -22,24 +23,28 @@ import type {
 export namespace BookingRecord {
   export type PropertyKeys =
     | 'bookingStatus'
+    | 'canonicalTargetId'
+    | 'confirmedTimestamp'
     | 'createdAt'
     | 'createdTimestamp'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isConfirmed'
+    | 'ontologyVerificationState'
     | 'pnrCode'
+    | 'repositoryAnchorId'
     | 'totalFareAmount'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
     readonly ancillaryServices: AncillaryService.ObjectSet;
-    readonly passengers: PassengerRecord.ObjectSet;
-    readonly segments: FlightSegment.ObjectSet;
-    readonly settlementRecords: BspSettlementRecord.ObjectSet;
-    readonly tickets: TicketRecord.ObjectSet;
+    readonly bspSettlementRecords: BspSettlementRecord.ObjectSet;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
+    readonly flightSegments: FlightSegment.ObjectSet;
+    readonly passengerRecords: PassengerRecord.ObjectSet;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
   }
 
   export interface Props {
@@ -49,6 +54,18 @@ export namespace BookingRecord {
      *   display name: 'BookingStatus'
      */
     readonly bookingStatus: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ConfirmedTimestamp'
+     */
+    readonly confirmedTimestamp: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -88,15 +105,21 @@ export namespace BookingRecord {
     /**
      *   property status: active
      *
-     *   display name: 'IsConfirmed'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isConfirmed: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'PnrCode'
      */
     readonly pnrCode: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -145,7 +168,7 @@ export interface BookingRecord extends $ObjectTypeDefinition {
     strictProps: BookingRecord.StrictProps;
     requiredProps: 'entityId';
     apiName: 'BookingRecord';
-    description: 'A reservation record (PNR) containing flight segments, passengers, and booking status.';
+    description: 'A PNR (Passenger Name Record) representing a single airline reservation containing one or more flight segments and passenger records.';
     displayName: 'Booking Record';
     icon: {
       type: 'blueprint';
@@ -154,17 +177,18 @@ export interface BookingRecord extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
       ancillaryServices: $ObjectMetadata.Link<AncillaryService, true>;
-      passengers: $ObjectMetadata.Link<PassengerRecord, true>;
-      segments: $ObjectMetadata.Link<FlightSegment, true>;
-      settlementRecords: $ObjectMetadata.Link<BspSettlementRecord, true>;
-      tickets: $ObjectMetadata.Link<TicketRecord, true>;
+      bspSettlementRecords: $ObjectMetadata.Link<BspSettlementRecord, true>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
+      flightSegments: $ObjectMetadata.Link<FlightSegment, true>;
+      passengerRecords: $ObjectMetadata.Link<PassengerRecord, true>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -176,6 +200,18 @@ export interface BookingRecord extends $ObjectTypeDefinition {
        *   display name: 'BookingStatus'
        */
       bookingStatus: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ConfirmedTimestamp'
+       */
+      confirmedTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -215,15 +251,21 @@ export interface BookingRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsConfirmed'
+       *   display name: 'OntologyVerificationState'
        */
-      isConfirmed: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'PnrCode'
        */
       pnrCode: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

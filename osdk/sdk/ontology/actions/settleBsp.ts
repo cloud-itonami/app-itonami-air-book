@@ -11,6 +11,12 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace settleBsp {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -41,29 +47,41 @@ export namespace settleBsp {
       nullable: false;
       type: 'string';
     };
-    isReconciled: {
-      displayName: 'IsReconciled';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'boolean';
+      type: 'string';
     };
-    settlementAmount: {
-      displayName: 'SettlementAmount';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
-      nullable: false;
-      type: 'double';
+      nullable: true;
+      type: 'string';
     };
-    settlementReference: {
-      displayName: 'SettlementReference';
+    settlementBatchId: {
+      displayName: 'SettlementBatchId';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    settlementTimestamp: {
-      displayName: 'SettlementTimestamp';
+    settlementDate: {
+      displayName: 'SettlementDate';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
+    };
+    settlementStatus: {
+      displayName: 'SettlementStatus';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    totalSettlementAmount: {
+      displayName: 'TotalSettlementAmount';
+      multiplicity: false;
+      nullable: false;
+      type: 'double';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -80,9 +98,11 @@ export namespace settleBsp {
   };
 
   /**
-   * Processes BSP settlement for issued tickets and ancillary services.
+   * Creates or finalizes a BSP settlement record for fare remittance between airline and travel agency.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
@@ -93,13 +113,17 @@ export namespace settleBsp {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isReconciled?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly settlementAmount: ActionParam.PrimitiveType<'double'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly settlementReference: ActionParam.PrimitiveType<'string'>;
+    readonly settlementBatchId: ActionParam.PrimitiveType<'string'>;
 
-    readonly settlementTimestamp: ActionParam.PrimitiveType<'timestamp'>;
+    readonly settlementDate: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly settlementStatus?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly totalSettlementAmount: ActionParam.PrimitiveType<'double'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -109,7 +133,7 @@ export namespace settleBsp {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Processes BSP settlement for issued tickets and ancillary services.
+     * Creates or finalizes a BSP settlement record for fare remittance between airline and travel agency.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: settleBsp.Params,
@@ -124,28 +148,31 @@ export namespace settleBsp {
 }
 
 /**
- * Processes BSP settlement for issued tickets and ancillary services.
+ * Creates or finalizes a BSP settlement record for fare remittance between airline and travel agency.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isReconciled]
- * @param {ActionParam.PrimitiveType<"double">} settlementAmount
- * @param {ActionParam.PrimitiveType<"string">} settlementReference
- * @param {ActionParam.PrimitiveType<"timestamp">} settlementTimestamp
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} settlementBatchId
+ * @param {ActionParam.PrimitiveType<"timestamp">} settlementDate
+ * @param {ActionParam.PrimitiveType<"string">} [settlementStatus]
+ * @param {ActionParam.PrimitiveType<"double">} totalSettlementAmount
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface settleBsp extends ActionDefinition<settleBsp.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'settleBsp';
-    description: 'Processes BSP settlement for issued tickets and ancillary services.';
+    description: 'Creates or finalizes a BSP settlement record for fare remittance between airline and travel agency.';
     displayName: 'Settle BSP';
     modifiedEntities: {
       BspSettlementRecord: {

@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { BookingRecord } from './BookingRecord.js';
+import type { PassengerRecord } from './PassengerRecord.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,24 +17,33 @@ import type {
 
 export namespace TicketRecord {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'fareAmount'
     | 'governanceStatus'
-    | 'isIssued'
     | 'issuanceTimestamp'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'taxAmount'
     | 'ticketNumber'
     | 'ticketStatus'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly booking: $SingleLinkAccessor<BookingRecord>;
+    readonly passenger: $SingleLinkAccessor<PassengerRecord>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -74,15 +83,27 @@ export namespace TicketRecord {
     /**
      *   property status: active
      *
-     *   display name: 'IsIssued'
-     */
-    readonly isIssued: $PropType['boolean'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'IssuanceTimestamp'
      */
     readonly issuanceTimestamp: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TaxAmount'
+     */
+    readonly taxAmount: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +158,7 @@ export interface TicketRecord extends $ObjectTypeDefinition {
     strictProps: TicketRecord.StrictProps;
     requiredProps: 'entityId';
     apiName: 'TicketRecord';
-    description: 'An issued electronic ticket linked to a confirmed booking and passenger.';
+    description: 'An issued electronic ticket linked to a passenger and booking, containing fare and e-ticket details.';
     displayName: 'Ticket Record';
     icon: {
       type: 'blueprint';
@@ -146,18 +167,24 @@ export interface TicketRecord extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      booking: $ObjectMetadata.Link<BookingRecord, false>;
+      passenger: $ObjectMetadata.Link<PassengerRecord, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -197,15 +224,27 @@ export interface TicketRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsIssued'
-       */
-      isIssued: $PropertyDef<'boolean', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'IssuanceTimestamp'
        */
       issuanceTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TaxAmount'
+       */
+      taxAmount: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *

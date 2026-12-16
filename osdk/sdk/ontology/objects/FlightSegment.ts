@@ -18,21 +18,24 @@ import type {
 export namespace FlightSegment {
   export type PropertyKeys =
     | 'arrivalTimestamp'
+    | 'canonicalTargetId'
     | 'carrierCode'
     | 'createdAt'
     | 'departureTimestamp'
-    | 'destinationAirport'
+    | 'destinationAirportCode'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'flightNumber'
     | 'governanceStatus'
-    | 'originAirport'
+    | 'ontologyVerificationState'
+    | 'originAirportCode'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly booking: $SingleLinkAccessor<BookingRecord>;
+    readonly parentBooking: $SingleLinkAccessor<BookingRecord>;
   }
 
   export interface Props {
@@ -42,6 +45,12 @@ export namespace FlightSegment {
      *   display name: 'ArrivalTimestamp'
      */
     readonly arrivalTimestamp: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -63,9 +72,9 @@ export namespace FlightSegment {
     /**
      *   property status: active
      *
-     *   display name: 'DestinationAirport'
+     *   display name: 'DestinationAirportCode'
      */
-    readonly destinationAirport: $PropType['string'] | undefined;
+    readonly destinationAirportCode: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -99,9 +108,21 @@ export namespace FlightSegment {
     /**
      *   property status: active
      *
-     *   display name: 'OriginAirport'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly originAirport: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OriginAirportCode'
+     */
+    readonly originAirportCode: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -153,13 +174,13 @@ export interface FlightSegment extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      booking: $ObjectMetadata.Link<BookingRecord, false>;
+      parentBooking: $ObjectMetadata.Link<BookingRecord, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -171,6 +192,12 @@ export interface FlightSegment extends $ObjectTypeDefinition {
        *   display name: 'ArrivalTimestamp'
        */
       arrivalTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -192,9 +219,9 @@ export interface FlightSegment extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'DestinationAirport'
+       *   display name: 'DestinationAirportCode'
        */
-      destinationAirport: $PropertyDef<'string', 'nullable', 'single'>;
+      destinationAirportCode: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -228,9 +255,21 @@ export interface FlightSegment extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'OriginAirport'
+       *   display name: 'OntologyVerificationState'
        */
-      originAirport: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OriginAirportCode'
+       */
+      originAirportCode: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

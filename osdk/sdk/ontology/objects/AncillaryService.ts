@@ -17,12 +17,16 @@ import type {
 
 export namespace AncillaryService {
   export type PropertyKeys =
+    | 'attachedTimestamp'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
     | 'isRefundable'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'serviceAmount'
     | 'serviceCode'
     | 'serviceDescription'
@@ -30,10 +34,22 @@ export namespace AncillaryService {
     | 'validationDigest';
 
   export interface Links {
-    readonly booking: $SingleLinkAccessor<BookingRecord>;
+    readonly parentBooking: $SingleLinkAccessor<BookingRecord>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'AttachedTimestamp'
+     */
+    readonly attachedTimestamp: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -70,6 +86,18 @@ export namespace AncillaryService {
      *   display name: 'IsRefundable'
      */
     readonly isRefundable: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -130,7 +158,7 @@ export interface AncillaryService extends $ObjectTypeDefinition {
     strictProps: AncillaryService.StrictProps;
     requiredProps: 'entityId';
     apiName: 'AncillaryService';
-    description: 'An optional add-on service such as extra baggage, seat selection, or in-flight meals.';
+    description: 'An optional add-on service (extra baggage, seat selection, in-flight meal, etc.) attached to a booking.';
     displayName: 'Ancillary Service';
     icon: {
       type: 'blueprint';
@@ -139,18 +167,30 @@ export interface AncillaryService extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      booking: $ObjectMetadata.Link<BookingRecord, false>;
+      parentBooking: $ObjectMetadata.Link<BookingRecord, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'AttachedTimestamp'
+       */
+      attachedTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -187,6 +227,18 @@ export interface AncillaryService extends $ObjectTypeDefinition {
        *   display name: 'IsRefundable'
        */
       isRefundable: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

@@ -6,117 +6,137 @@
   (:version 1)
   (:schema-version "kotoba/oac/v1")
   (:status :active-companion)
-  (:as-of "2026-12-15")
+  (:verification-state :hypothesis)
+  (:as-of "2026-12-16")
   (:authority "cloud-itonami/app-itonami-air-book")
   (:iri-base "https://itonami.cloud/ns/air-book-reservation-ticketing#")
-
-  (class :air-book-reservation-ticketing/PassengerRecord
-    (:extends [:kotoba/Resource])
-    (:implements [:air-book-reservation-ticketing/DomainGovernedArtifact])
-    (:primary-key :air-book-reservation-ticketing/entityId)
-    (:required [:air-book-reservation-ticketing/entityId :air-book-reservation-ticketing/givenName :air-book-reservation-ticketing/familyName :air-book-reservation-ticketing/dateOfBirth :air-book-reservation-ticketing/travelClass :air-book-reservation-ticketing/nationality])
-    (:invariant "A PNR must transition through CREATED → CONFIRMED → ISSUED or CREATED → CANCELLED; no direct transition from CREATED to ISSUED is permitted.")
-    (:meaning "Governs the state transitions of a Passenger Name Record from creation through confirmation, issuance, and cancellation."))
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
 
   (class :air-book-reservation-ticketing/BookingRecord
     (:extends [:kotoba/Resource])
-    (:implements [:air-book-reservation-ticketing/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :air-book-reservation-ticketing/entityId)
-    (:required [:air-book-reservation-ticketing/entityId :air-book-reservation-ticketing/pnrCode :air-book-reservation-ticketing/bookingStatus :air-book-reservation-ticketing/createdTimestamp :air-book-reservation-ticketing/totalFareAmount :air-book-reservation-ticketing/isConfirmed])
-    (:invariant "Total fare must equal the sum of all segment fares plus applicable taxes and surcharges; no negative fare components are allowed.")
-    (:meaning "Encapsulates the rules for computing base fares, taxes, and surcharges across multi-segment itineraries."))
+    (:required [:air-book-reservation-ticketing/entityId :air-book-reservation-ticketing/pnrCode :air-book-reservation-ticketing/bookingStatus :air-book-reservation-ticketing/createdTimestamp :air-book-reservation-ticketing/confirmedTimestamp :air-book-reservation-ticketing/totalFareAmount])
+    (:invariant "A BookingRecord must transition through DRAFT → CONFIRMED → TICKETED or DRAFT → CONFIRMED → CANCELLED; no backward transitions are permitted")
+    (:meaning "Governs the state machine of a booking record from creation through confirmation, ticketing, and cancellation."))
 
   (class :air-book-reservation-ticketing/FlightSegment
     (:extends [:kotoba/Resource])
-    (:implements [:air-book-reservation-ticketing/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :air-book-reservation-ticketing/entityId)
-    (:required [:air-book-reservation-ticketing/entityId :air-book-reservation-ticketing/carrierCode :air-book-reservation-ticketing/flightNumber :air-book-reservation-ticketing/originAirport :air-book-reservation-ticketing/destinationAirport :air-book-reservation-ticketing/departureTimestamp :air-book-reservation-ticketing/arrivalTimestamp])
-    (:invariant "The number of confirmed passengers on any flight segment must not exceed the configured seat inventory capacity.")
-    (:meaning "Manages seat availability and assignment across flight segments, ensuring no overbooking occurs."))
+    (:required [:air-book-reservation-ticketing/entityId :air-book-reservation-ticketing/flightNumber :air-book-reservation-ticketing/carrierCode :air-book-reservation-ticketing/originAirportCode :air-book-reservation-ticketing/destinationAirportCode :air-book-reservation-ticketing/departureTimestamp :air-book-reservation-ticketing/arrivalTimestamp])
+    (:invariant "The sum of all TicketRecord fareAmount values for a BookingRecord must equal the BookingRecord totalFareAmount, and the BSP settlement total")
+    (:meaning "Ensures that fare amounts across booking, tickets, and BSP settlement are consistent and arithmetically valid."))
+
+  (class :air-book-reservation-ticketing/PassengerRecord
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :air-book-reservation-ticketing/entityId)
+    (:required [:air-book-reservation-ticketing/entityId :air-book-reservation-ticketing/givenName :air-book-reservation-ticketing/familyName :air-book-reservation-ticketing/passengerType :air-book-reservation-ticketing/contactEmail :air-book-reservation-ticketing/contactPhone :air-book-reservation-ticketing/ticketIssued])
+    (:invariant "A PassengerRecord may only have a TicketRecord with status ISSUED if its parent BookingRecord has status CONFIRMED or TICKETED.")
+    (:meaning "Enforces that each passenger on a confirmed booking has exactly one active ticket and that ticket issuance is gated on booking confirmation."))
 
   (class :air-book-reservation-ticketing/TicketRecord
     (:extends [:kotoba/Resource])
-    (:implements [:air-book-reservation-ticketing/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :air-book-reservation-ticketing/entityId)
-    (:required [:air-book-reservation-ticketing/entityId :air-book-reservation-ticketing/ticketNumber :air-book-reservation-ticketing/issuanceTimestamp :air-book-reservation-ticketing/fareAmount :air-book-reservation-ticketing/isIssued :air-book-reservation-ticketing/ticketStatus])
-    (:invariant "An ancillary service can only be attached to a booking whose status is CONFIRMED or PENDING; cancelled bookings cannot receive new ancillary")
-    (:meaning "Determines which ancillary services are available for a given booking based on fare class, route, and passenger status."))
+    (:required [:air-book-reservation-ticketing/entityId :air-book-reservation-ticketing/ticketNumber :air-book-reservation-ticketing/fareAmount :air-book-reservation-ticketing/taxAmount :air-book-reservation-ticketing/issuanceTimestamp :air-book-reservation-ticketing/ticketStatus])
+    (:invariant "An AncillaryService with isRefundable=false must not be included in any refund calculation triggered by cancel-booking.")
+    (:meaning "Controls whether ancillary services attached to a booking can be refunded when the booking is cancelled."))
 
   (class :air-book-reservation-ticketing/AncillaryService
     (:extends [:kotoba/Resource])
-    (:implements [:air-book-reservation-ticketing/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :air-book-reservation-ticketing/entityId)
-    (:required [:air-book-reservation-ticketing/entityId :air-book-reservation-ticketing/serviceCode :air-book-reservation-ticketing/serviceDescription :air-book-reservation-ticketing/serviceAmount :air-book-reservation-ticketing/isRefundable])
-    (:invariant "A BSP settlement record is considered reconciled only when its settlement amount equals the aggregate of all linked ticket fares and ancilla")
-    (:meaning "Ensures that BSP settlement amounts match the sum of issued ticket fares and ancillary service charges."))
+    (:required [:air-book-reservation-ticketing/entityId :air-book-reservation-ticketing/serviceCode :air-book-reservation-ticketing/serviceDescription :air-book-reservation-ticketing/serviceAmount :air-book-reservation-ticketing/isRefundable :air-book-reservation-ticketing/attachedTimestamp])
+    (:invariant "No BookingRecord or BspSettlementRecord with egressPermitted=false may be linked to any object outside the air-book domain boundary.")
+    (:meaning "Enforces domain boundary controls on data that may leave the air-book ontology context."))
 
   (class :air-book-reservation-ticketing/BspSettlementRecord
     (:extends [:kotoba/Resource])
-    (:implements [:air-book-reservation-ticketing/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :air-book-reservation-ticketing/entityId)
-    (:required [:air-book-reservation-ticketing/entityId :air-book-reservation-ticketing/settlementReference :air-book-reservation-ticketing/settlementAmount :air-book-reservation-ticketing/settlementTimestamp :air-book-reservation-ticketing/isReconciled])
+    (:required [:air-book-reservation-ticketing/entityId :air-book-reservation-ticketing/settlementBatchId :air-book-reservation-ticketing/totalSettlementAmount :air-book-reservation-ticketing/settlementDate :air-book-reservation-ticketing/settlementStatus])
     (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
-    (:meaning "A settlement record for fare collection and remittance through the BSP (Billing and Settlement Plan)."))
+    (:meaning "A BSP (Billing and Settlement Plan) settlement record tracking fare remittance between airline and travel agency."))
+
+  (relation :air-book-reservation-ticketing/bookingContainsFlightSegment
+    (:from :air-book-reservation-ticketing/BookingRecord)
+    (:to :air-book-reservation-ticketing/FlightSegment)
+    (:foreign-key :air-book-reservation-ticketing/entityId))
 
   (relation :air-book-reservation-ticketing/bookingContainsPassenger
     (:from :air-book-reservation-ticketing/BookingRecord)
     (:to :air-book-reservation-ticketing/PassengerRecord)
     (:foreign-key :air-book-reservation-ticketing/entityId))
 
-  (relation :air-book-reservation-ticketing/bookingContainsSegment
-    (:from :air-book-reservation-ticketing/BookingRecord)
-    (:to :air-book-reservation-ticketing/FlightSegment)
-    (:foreign-key :air-book-reservation-ticketing/entityId))
-
-  (relation :air-book-reservation-ticketing/bookingIssuesTicket
-    (:from :air-book-reservation-ticketing/BookingRecord)
+  (relation :air-book-reservation-ticketing/passengerHasTicket
+    (:from :air-book-reservation-ticketing/PassengerRecord)
     (:to :air-book-reservation-ticketing/TicketRecord)
     (:foreign-key :air-book-reservation-ticketing/entityId))
 
-  (relation :air-book-reservation-ticketing/bookingIncludesAncillary
+  (relation :air-book-reservation-ticketing/bookingHasAncillaryService
     (:from :air-book-reservation-ticketing/BookingRecord)
     (:to :air-book-reservation-ticketing/AncillaryService)
     (:foreign-key :air-book-reservation-ticketing/entityId))
 
-  (relation :air-book-reservation-ticketing/bookingSettlesViaBsp
+  (relation :air-book-reservation-ticketing/bookingSettledViaBsp
     (:from :air-book-reservation-ticketing/BookingRecord)
     (:to :air-book-reservation-ticketing/BspSettlementRecord)
     (:foreign-key :air-book-reservation-ticketing/entityId))
+
+  (cross-relation :air-book-reservation-ticketing/airBookReservationTicketingToRepositoryAnchor
+    (:from :air-book-reservation-ticketing/BookingRecord)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :air-book-reservation-ticketing/repositoryAnchorId))
+
+  (cross-relation :air-book-reservation-ticketing/airBookReservationTicketingToCanonicalParent
+    (:from :air-book-reservation-ticketing/BookingRecord)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/SekaiShushuDomain)
+    (:foreign-key :air-book-reservation-ticketing/canonicalTargetId))
 
   (action :air-book-reservation-ticketing/create-pnr
     (:target :air-book-reservation-ticketing/BookingRecord)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Creates a new Passenger Name Record (PNR) with initial flight segments and passenger details."))
+    (:meaning "Creates a new booking record (PNR) with initial flight segments and passenger records in DRAFT status."))
 
   (action :air-book-reservation-ticketing/confirm-booking
     (:target :air-book-reservation-ticketing/BookingRecord)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Confirms a pending booking, locking inventory and transitioning status to CONFIRMED."))
+    (:meaning "Transitions a booking from DRAFT to CONFIRMED status, locking flight segments and validating passenger details."))
 
   (action :air-book-reservation-ticketing/issue-ticket
     (:target :air-book-reservation-ticketing/TicketRecord)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Issues an electronic ticket for a confirmed booking and passenger."))
+    (:meaning "Issues an electronic ticket for a confirmed passenger, generating ticket number and recording fare/tax breakdown."))
 
   (action :air-book-reservation-ticketing/cancel-booking
     (:target :air-book-reservation-ticketing/BookingRecord)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Cancels an existing booking, releasing inventory and triggering refund calculations."))
+    (:meaning "Cancels an existing booking, triggering refund calculations and voiding any issued tickets."))
 
   (action :air-book-reservation-ticketing/reprotect-booking
     (:target :air-book-reservation-ticketing/BookingRecord)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Rebooks a passenger onto alternative flights due to schedule change or cancellation."))
+    (:meaning "Rebooks a cancelled or schedule-changed booking onto new flight segments, preserving passenger records."))
 
   (action :air-book-reservation-ticketing/settle-bsp
     (:target :air-book-reservation-ticketing/BspSettlementRecord)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Processes BSP settlement for issued tickets and ancillary services."))
+    (:meaning "Creates or finalizes a BSP settlement record for fare remittance between airline and travel agency."))
 
 )

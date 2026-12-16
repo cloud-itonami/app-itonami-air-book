@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,84 +34,101 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-air-book under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
-
-export const objPassengerRecord = defineObject({
-  apiName: "PassengerRecord",
-  displayName: "Passenger Record",
-  pluralDisplayName: "Passenger Records",
-  description: "An individual passenger associated with a booking, containing personal and travel details.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    givenName: str(),
-    familyName: str(),
-    dateOfBirth: ts(),
-    travelClass: str(),
-    nationality: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
 
 export const objBookingRecord = defineObject({
   apiName: "BookingRecord",
   displayName: "Booking Record",
   pluralDisplayName: "Booking Records",
-  description: "A reservation record (PNR) containing flight segments, passengers, and booking status.",
+  description: "A PNR (Passenger Name Record) representing a single airline reservation containing one or more flight segments and passenger records.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
@@ -117,12 +137,15 @@ export const objBookingRecord = defineObject({
     pnrCode: str(),
     bookingStatus: str(),
     createdTimestamp: ts(),
+    confirmedTimestamp: ts(),
     totalFareAmount: dbl(),
-    isConfirmed: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -138,16 +161,47 @@ export const objFlightSegment = defineObject({
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    carrierCode: str(),
     flightNumber: str(),
-    originAirport: str(),
-    destinationAirport: str(),
+    carrierCode: str(),
+    originAirportCode: str(),
+    destinationAirportCode: str(),
     departureTimestamp: ts(),
     arrivalTimestamp: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objPassengerRecord = defineObject({
+  apiName: "PassengerRecord",
+  displayName: "Passenger Record",
+  pluralDisplayName: "Passenger Records",
+  description: "An individual passenger attached to a booking with name, contact, and ticketing details.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    givenName: str(),
+    familyName: str(),
+    passengerType: str(),
+    contactEmail: str(),
+    contactPhone: str(),
+    ticketIssued: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -157,21 +211,24 @@ export const objTicketRecord = defineObject({
   apiName: "TicketRecord",
   displayName: "Ticket Record",
   pluralDisplayName: "Ticket Records",
-  description: "An issued electronic ticket linked to a confirmed booking and passenger.",
+  description: "An issued electronic ticket linked to a passenger and booking, containing fare and e-ticket details.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
     ticketNumber: str(),
-    issuanceTimestamp: ts(),
     fareAmount: dbl(),
-    isIssued: bool(),
+    taxAmount: dbl(),
+    issuanceTimestamp: ts(),
     ticketStatus: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -181,7 +238,7 @@ export const objAncillaryService = defineObject({
   apiName: "AncillaryService",
   displayName: "Ancillary Service",
   pluralDisplayName: "Ancillary Services",
-  description: "An optional add-on service such as extra baggage, seat selection, or in-flight meals.",
+  description: "An optional add-on service (extra baggage, seat selection, in-flight meal, etc.) attached to a booking.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
@@ -191,10 +248,14 @@ export const objAncillaryService = defineObject({
     serviceDescription: str(),
     serviceAmount: dbl(),
     isRefundable: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    attachedTimestamp: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -204,23 +265,49 @@ export const objBspSettlementRecord = defineObject({
   apiName: "BspSettlementRecord",
   displayName: "BSP Settlement Record",
   pluralDisplayName: "BSP Settlement Records",
-  description: "A settlement record for fare collection and remittance through the BSP (Billing and Settlement Plan).",
+  description: "A BSP (Billing and Settlement Plan) settlement record tracking fare remittance between airline and travel agency.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    settlementReference: str(),
-    settlementAmount: dbl(),
-    settlementTimestamp: ts(),
-    isReconciled: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    settlementBatchId: str(),
+    totalSettlementAmount: dbl(),
+    settlementDate: ts(),
+    settlementStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
+});
+
+export const linkBookingContainsFlightSegment = defineLink({
+  apiName: "bookingContainsFlightSegment",
+  one: {
+    object: objBookingRecord,
+    metadata: {
+      apiName: "flightSegments",
+      displayName: "flightSegments",
+      pluralDisplayName: "flightSegments",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objFlightSegment,
+    metadata: {
+      apiName: "parentBooking",
+      displayName: "parentBooking",
+      pluralDisplayName: "parentBooking",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
 });
 
 export const linkBookingContainsPassenger = defineLink({
@@ -228,51 +315,28 @@ export const linkBookingContainsPassenger = defineLink({
   one: {
     object: objBookingRecord,
     metadata: {
-      apiName: "passengers",
-      displayName: "passengers",
-      pluralDisplayName: "passengers",
+      apiName: "passengerRecords",
+      displayName: "passengerRecords",
+      pluralDisplayName: "passengerRecords",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objPassengerRecord,
     metadata: {
-      apiName: "booking",
-      displayName: "booking",
-      pluralDisplayName: "booking",
+      apiName: "parentBooking",
+      displayName: "parentBooking",
+      pluralDisplayName: "parentBooking",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkBookingContainsSegment = defineLink({
-  apiName: "bookingContainsSegment",
+export const linkPassengerHasTicket = defineLink({
+  apiName: "passengerHasTicket",
   one: {
-    object: objBookingRecord,
-    metadata: {
-      apiName: "segments",
-      displayName: "segments",
-      pluralDisplayName: "segments",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objFlightSegment,
-    metadata: {
-      apiName: "booking",
-      displayName: "booking",
-      pluralDisplayName: "booking",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
-});
-
-export const linkBookingIssuesTicket = defineLink({
-  apiName: "bookingIssuesTicket",
-  one: {
-    object: objBookingRecord,
+    object: objPassengerRecord,
     metadata: {
       apiName: "tickets",
       displayName: "tickets",
@@ -283,17 +347,17 @@ export const linkBookingIssuesTicket = defineLink({
   toMany: {
     object: objTicketRecord,
     metadata: {
-      apiName: "booking",
-      displayName: "booking",
-      pluralDisplayName: "booking",
+      apiName: "passenger",
+      displayName: "passenger",
+      pluralDisplayName: "passenger",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkBookingIncludesAncillary = defineLink({
-  apiName: "bookingIncludesAncillary",
+export const linkBookingHasAncillaryService = defineLink({
+  apiName: "bookingHasAncillaryService",
   one: {
     object: objBookingRecord,
     metadata: {
@@ -306,43 +370,89 @@ export const linkBookingIncludesAncillary = defineLink({
   toMany: {
     object: objAncillaryService,
     metadata: {
-      apiName: "booking",
-      displayName: "booking",
-      pluralDisplayName: "booking",
+      apiName: "parentBooking",
+      displayName: "parentBooking",
+      pluralDisplayName: "parentBooking",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkBookingSettlesViaBsp = defineLink({
-  apiName: "bookingSettlesViaBsp",
+export const linkBookingSettledViaBsp = defineLink({
+  apiName: "bookingSettledViaBsp",
   one: {
     object: objBookingRecord,
     metadata: {
-      apiName: "settlementRecords",
-      displayName: "settlementRecords",
-      pluralDisplayName: "settlementRecords",
+      apiName: "bspSettlementRecords",
+      displayName: "bspSettlementRecords",
+      pluralDisplayName: "bspSettlementRecords",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objBspSettlementRecord,
     metadata: {
-      apiName: "booking",
-      displayName: "booking",
-      pluralDisplayName: "booking",
+      apiName: "settledBooking",
+      displayName: "settledBooking",
+      pluralDisplayName: "settledBooking",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "airBookReservationTicketingToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "airBookReservationTicketingGovernedRecords",
+      displayName: "airBookReservationTicketingGovernedRecords",
+      pluralDisplayName: "airBookReservationTicketingGovernedRecords",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objBookingRecord,
+    metadata: {
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "airBookReservationTicketingToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "airBookReservationTicketingDomainItems",
+      displayName: "airBookReservationTicketingDomainItems",
+      pluralDisplayName: "airBookReservationTicketingDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objBookingRecord,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
+});
+
 export const actionCreatePnr = defineCreateObjectAction({
   objectType: objBookingRecord,
   apiName: "create-pnr",
   displayName: "Create PNR",
-  description: "Creates a new Passenger Name Record (PNR) with initial flight segments and passenger details.",
+  description: "Creates a new booking record (PNR) with initial flight segments and passenger records in DRAFT status.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
@@ -361,7 +471,7 @@ export const actionConfirmBooking = defineCreateObjectAction({
   objectType: objBookingRecord,
   apiName: "confirm-booking",
   displayName: "Confirm Booking",
-  description: "Confirms a pending booking, locking inventory and transitioning status to CONFIRMED.",
+  description: "Transitions a booking from DRAFT to CONFIRMED status, locking flight segments and validating passenger details.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
@@ -380,13 +490,13 @@ export const actionIssueTicket = defineCreateObjectAction({
   objectType: objTicketRecord,
   apiName: "issue-ticket",
   displayName: "Issue Ticket",
-  description: "Issues an electronic ticket for a confirmed booking and passenger.",
+  description: "Issues an electronic ticket for a confirmed passenger, generating ticket number and recording fare/tax breakdown.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     ticketNumber: reqStr(),
-    issuanceTimestamp: reqTs(),
     fareAmount: reqDbl(),
+    taxAmount: reqDbl(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -399,7 +509,7 @@ export const actionCancelBooking = defineCreateObjectAction({
   objectType: objBookingRecord,
   apiName: "cancel-booking",
   displayName: "Cancel Booking",
-  description: "Cancels an existing booking, releasing inventory and triggering refund calculations.",
+  description: "Cancels an existing booking, triggering refund calculations and voiding any issued tickets.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
@@ -418,7 +528,7 @@ export const actionReprotectBooking = defineCreateObjectAction({
   objectType: objBookingRecord,
   apiName: "reprotect-booking",
   displayName: "Reprotect Booking",
-  description: "Rebooks a passenger onto alternative flights due to schedule change or cancellation.",
+  description: "Rebooks a cancelled or schedule-changed booking onto new flight segments, preserving passenger records.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
@@ -437,13 +547,13 @@ export const actionSettleBsp = defineCreateObjectAction({
   objectType: objBspSettlementRecord,
   apiName: "settle-bsp",
   displayName: "Settle BSP",
-  description: "Processes BSP settlement for issued tickets and ancillary services.",
+  description: "Creates or finalizes a BSP settlement record for fare remittance between airline and travel agency.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    settlementReference: reqStr(),
-    settlementAmount: reqDbl(),
-    settlementTimestamp: reqTs(),
+    settlementBatchId: reqStr(),
+    totalSettlementAmount: reqDbl(),
+    settlementDate: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
